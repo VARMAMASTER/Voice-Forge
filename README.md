@@ -296,6 +296,8 @@ VoiceForge is built on excellent open-source projects:
 
 ## 📜 License
 
+MIT License - see [LICENSE](LICENSE) file for details.
+
 This project is for educational and research purposes. Please respect the licenses of the underlying models and libraries.
 
 ---
