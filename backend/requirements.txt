@@ -1,0 +1,9 @@
+Flask
+Flask-Cors
+soundfile
+numpy
+torch
+librosa
+perth
+neucodec
+phonemizer
