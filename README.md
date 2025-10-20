@@ -23,9 +23,11 @@
 ### Prerequisites
 
 - **Node.js** 16+ ([Download](https://nodejs.org/))
-- **Python** 3.9+ ([Download](https://python.org/))
+- **Python** 3.9-3.12 ([Download](https://python.org/)) - Note: Python 3.13 requires nightly PyTorch builds
 - **eSpeak NG** ([Windows](https://github.com/espeak-ng/espeak-ng/releases) | Linux: `sudo apt install espeak-ng`)
 - **NVIDIA GPU** (Optional, but recommended for 5x faster performance)
+  - CUDA 12.x compatible GPU (GTX 1650+)
+  - CUDA Toolkit 12.x ([Download](https://developer.nvidia.com/cuda-downloads))
 
 ### Installation
 
@@ -36,19 +38,39 @@ npm install
 ```
 
 **2. Install Backend Dependencies:**
+
+**For GPU (Recommended):**
 ```bash
 cd backend
 python -m venv venv
+venv\Scripts\activate  # Windows
+# source venv/bin/activate  # Linux/macOS
 
-# Activate virtual environment
-# Windows:
-venv\Scripts\activate
-# Linux/macOS:
-source venv/bin/activate
+# Install PyTorch with CUDA 12.8 support
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
 
+# Install other dependencies
+pip install -r requirements.txt
+
+# Install llama-cpp-python with CUDA support (Windows PowerShell)
+$env:CMAKE_ARGS="-DGGML_CUDA=on -DCMAKE_CUDA_ARCHITECTURES=native"
+$env:FORCE_CMAKE="1"
+pip install llama-cpp-python --no-cache-dir --force-reinstall
+```
+
+**For CPU Only:**
+```bash
+cd backend
+python -m venv venv
+venv\Scripts\activate  # Windows
+# source venv/bin/activate  # Linux/macOS
+
+pip install torch torchvision
 pip install -r requirements.txt
 pip install llama-cpp-python
 ```
+
+> **Note:** For the latest PyTorch installation commands, visit [pytorch.org/get-started/locally](https://pytorch.org/get-started/locally/)
 
 **3. Download AI Model:**
 
@@ -152,8 +174,8 @@ VoiceForge/
 - **UI:** Modern glassmorphism design with animations
 
 ### Performance
-- **GPU:** NVIDIA GTX 1650+ (CUDA 11.7+)
-- **Speed:** 3-6 seconds per generation
+- **GPU:** NVIDIA GTX 1650+ (CUDA 12.x)
+- **Speed:** 3-6 seconds per generation (GPU) | 15-30 seconds (CPU)
 - **Quality:** 24kHz, 16-bit WAV output
 - **Max Text:** ~4000 characters (~40-50 seconds audio)
 
@@ -217,12 +239,29 @@ lsof -ti:5000 | xargs kill -9
 
 ### GPU Not Detected
 
-**Error:** `Running on CPU`
+**Error:** `Torch not compiled with CUDA enabled` or `Running on CPU`
 
 **Solution:**
-- Install CUDA Toolkit (11.7+ or 12.x)
-- Reinstall llama-cpp-python: `pip install llama-cpp-python --no-cache-dir`
-- Check GPU: `nvidia-smi`
+1. Verify CUDA installation: `nvcc --version`
+2. Install correct PyTorch version:
+   ```bash
+   pip uninstall torch torchvision torchaudio -y
+   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+   ```
+3. Verify PyTorch CUDA support:
+   ```bash
+   python -c "import torch; print('CUDA available:', torch.cuda.is_available())"
+   ```
+4. Reinstall llama-cpp-python with CUDA:
+   ```bash
+   # Windows PowerShell
+   $env:CMAKE_ARGS="-DGGML_CUDA=on -DCMAKE_CUDA_ARCHITECTURES=native"
+   $env:FORCE_CMAKE="1"
+   pip install llama-cpp-python --no-cache-dir --force-reinstall
+   ```
+5. Check GPU: `nvidia-smi`
+
+> **Note:** Visit [pytorch.org/get-started/locally](https://pytorch.org/get-started/locally/) for the latest installation commands matching your CUDA version.
 
 ---
 
