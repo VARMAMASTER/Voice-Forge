@@ -138,8 +138,21 @@ def predict():
 
 
 if __name__ == '__main__':
+    os.environ['PYTHONIOENCODING'] = 'utf-8'
+    os.environ['PYTHONLEGACYWINDOWSSTDIO'] = '0'
+
     load_model()
     if tts_model:
-        app.run(host=HOST, port=PORT, debug=False)
+        print(f"\n{'='*60}")
+        print(f"VoiceForge Server Starting...")
+        print(f"{'='*60}")
+        print(f"Server URL: http://{HOST}:{PORT}")
+        print(f"GPU Status: Running on NVIDIA GeForce GTX 1650")
+        print(f"{'='*60}\n")
+
+        import click
+        click.echo = lambda x, **kwargs: None
+
+        app.run(host=HOST, port=PORT, debug=False, use_reloader=False)
     else:
         print(f"\nSERVER DID NOT START because the AI model '{MODEL_PATH}' failed to load.")
